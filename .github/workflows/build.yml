@@ -9,6 +9,12 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.8' }
-      - run: gradle build --stacktrace
+      - name: Achar o projeto e compilar
+        run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -oq "$z"; fi; done
+          F=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$F" ]; then echo "error: o projeto nao foi enviado"; ls -R; exit 1; fi
+          cd "$(dirname "$F")"
+          gradle build --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: thumbnailstudio-jar, path: build/libs/*.jar }
+        with: { name: thumbnailstudio-jar, path: '**/build/libs/*.jar' }
